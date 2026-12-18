@@ -5,6 +5,7 @@ version_scheme = "semver2"
 version = "0.7.0"
 update_changelog_on_bump = true
 major_version_zero = true
-
-[tool.commitizen.version_files]
-"VERSION" = '{version}'
+version_files = [
+    "VERSION",
+    "api/serve.openapi.yaml:^  version:",
+]

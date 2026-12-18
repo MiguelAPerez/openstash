@@ -23,6 +23,18 @@ Keyboard: <kbd>/</kbd> focuses the search box, <kbd>↑</kbd>/<kbd>↓</kbd> mov
 
 A docs-style view of one version: an overview with its servers, operations grouped by tag, and every model (schema). Filter the sidebar to jump to an operation or model.
 
+## API
+
+**API** in the top bar opens the server's own HTTP API in the same Reference view, from the contract it serves at `/openapi.json` (or `/openapi.yaml`). Download either from there.
+
+To track the API across upgrades like any other spec, stash it:
+
+```bash
+openstash add openstash --from http://localhost:8080/openapi.json
+```
+
+Its `info.version` follows the openstash release, so **Pull latest** adds a version after you upgrade.
+
 ## Timeline
 
 Every stored version of a spec, oldest to newest, with how many endpoints and schemas were added, removed or changed at each step. Pick a step to walk through each change as a line diff, unified or side by side. Or compare any two versions directly.

@@ -21,6 +21,9 @@ export function Home() {
         <div className="empty home-empty">
           <p>No specs stored yet. Add one here, or from the CLI:</p>
           <pre className="code">openstash add petstore --from https://petstore3.swagger.io/api/v3/openapi.json</pre>
+          <p>
+            Or browse <a href={href.api()}>this server's own API</a>.
+          </p>
         </div>
       )}
 

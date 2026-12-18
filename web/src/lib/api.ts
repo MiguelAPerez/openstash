@@ -165,6 +165,9 @@ async function request<T>(path: string, params?: Params, init?: RequestInit): Pr
 }
 
 export const api = {
+  /** This server's own OpenAPI document (api/serve.openapi.yaml). */
+  selfSpec: (signal?: AbortSignal) => request<JsonObject>("/openapi.json", undefined, { signal }),
+
   listSpecs: () => request<{ entries: SpecEntry[] | null }>("/v1/specs").then((r) => r.entries ?? []),
 
   addSpec: (body: { key: string; from: string; version?: string; endpoint?: string }) =>

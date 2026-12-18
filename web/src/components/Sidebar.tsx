@@ -7,7 +7,7 @@ export function Sidebar({ route, open, onNavigate }: { route: Route; open: boole
   const [filter, setFilter] = useState("");
   const f = filter.trim().toLowerCase();
   const shown = f ? groups.filter((g) => g.key.toLowerCase().includes(f)) : groups;
-  const currentKey = route.name === "home" || route.name === "notFound" ? null : route.key;
+  const currentKey = route.name === "home" || route.name === "api" || route.name === "notFound" ? null : route.key;
   const currentVersion = route.name === "explore" || route.name === "reference" ? route.version : null;
 
   return (

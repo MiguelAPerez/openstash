@@ -6,7 +6,7 @@ The same server hosts the [web UI](web-ui.md) at `/` (explore, API reference, ve
 
 **Base URL:** `http://localhost:8080` (default when running locally or via Docker on port 8080)
 
-**Contract:** [`api/serve.openapi.yaml`](../api/serve.openapi.yaml)
+**Contract:** served by the server itself at `/openapi.json` and `/openapi.yaml` (source: [`api/serve.openapi.yaml`](../api/serve.openapi.yaml)), and browsable in the web UI under **API**.
 
 ## Start the server
 
@@ -53,6 +53,7 @@ All endpoints return JSON. Errors look like `{"error":"..."}` with an appropriat
 | Method | Path | CLI equivalent |
 |--------|------|----------------|
 | `GET` | `/health` | liveness |
+| `GET` | `/openapi.json` | this API's OpenAPI document (also `/openapi.yaml`) |
 | `GET` | `/v1/specs` | `openstash list` |
 | `POST` | `/v1/specs` | `openstash add` |
 | `GET` | `/v1/specs/{specKey}` | `openstash dump` (latest) |

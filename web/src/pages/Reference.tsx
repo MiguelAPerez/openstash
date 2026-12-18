@@ -16,43 +16,53 @@ type ReferenceRoute = Extract<Route, { name: "reference" }>;
  */
 export function Reference({ route }: { route: ReferenceRoute }) {
   const { key, version, query } = route;
-  const tag = query.get("tag") ?? "";
-  const op = query.get("op") ?? "";
-  const schema = query.get("schema") ?? "";
 
   const doc = useAsync((signal) => api.dump(key, version, signal), [key, version]);
   const model = useMemo(() => (doc.data ? buildReference(doc.data) : null), [doc.data]);
-
-  const go = (q: Record<string, string | undefined>) => navigate(href.reference(key, version, q));
-
-  // Bring the requested operation (or the top of the section) into view.
-  useEffect(() => {
-    if (!model) return;
-    const el = op ? document.getElementById(op) : null;
-    if (el) el.scrollIntoView({ block: "start" });
-    else window.scrollTo({ top: 0 });
-  }, [model, tag, op, schema]);
 
   return (
     <>
       <SpecHeader specKey={key} version={version} tab="reference" />
       {doc.status === "loading" && <div className="skeleton">Loading {key}@{version}…</div>}
       {doc.status === "error" && <p className="notice">{doc.error.message}</p>}
-      {model && (
-        <div className="reference">
-          <ReferenceNav model={model} tag={tag} op={op} schema={schema} specKey={key} version={version} />
-          <div className="reference-body">
-            {schema ? (
-              <SchemaSection name={schema} model={model} onRef={(s) => go({ schema: s })} />
-            ) : tag ? (
-              <TagSection model={model} tag={tag} onRef={(s) => go({ schema: s })} />
-            ) : (
-              <Overview model={model} onTag={(t) => go({ tag: t })} onModels={() => go({ schema: Object.keys(model.schemas)[0] })} />
-            )}
-          </div>
-        </div>
-      )}
+      {model && <ReferenceView model={model} query={query} link={(q) => href.reference(key, version, q)} />}
     </>
+  );
+}
+
+type Link = (query: Record<string, string | undefined>) => string;
+
+/**
+ * Nav plus the selected section (overview, a tag's operations, or a model) of a
+ * reference model. `link` builds the hash for a selection, so the view works for
+ * stored versions and for this server's own spec alike.
+ */
+export function ReferenceView({ model, query, link }: { model: ReferenceModel; query: URLSearchParams; link: Link }) {
+  const tag = query.get("tag") ?? "";
+  const op = query.get("op") ?? "";
+  const schema = query.get("schema") ?? "";
+  const go = (q: Record<string, string | undefined>) => navigate(link(q));
+
+  // Bring the requested operation (or the top of the section) into view.
+  useEffect(() => {
+    const el = op ? document.getElementById(op) : null;
+    if (el) el.scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: 0 });
+  }, [model, tag, op, schema]);
+
+  return (
+    <div className="reference">
+      <ReferenceNav model={model} tag={tag} op={op} schema={schema} link={link} />
+      <div className="reference-body">
+        {schema ? (
+          <SchemaSection name={schema} model={model} onRef={(s) => go({ schema: s })} />
+        ) : tag ? (
+          <TagSection model={model} tag={tag} onRef={(s) => go({ schema: s })} />
+        ) : (
+          <Overview model={model} onTag={(t) => go({ tag: t })} onModels={() => go({ schema: Object.keys(model.schemas)[0] })} />
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -61,19 +71,16 @@ function ReferenceNav({
   tag,
   op,
   schema,
-  specKey,
-  version,
+  link,
 }: {
   model: ReferenceModel;
   tag: string;
   op: string;
   schema: string;
-  specKey: string;
-  version: string;
+  link: Link;
 }) {
   const [filter, setFilter] = useState("");
   const f = filter.trim().toLowerCase();
-  const link = (q: Record<string, string | undefined>) => href.reference(specKey, version, q);
   const opMatches = (o: { method: string; path: string; summary?: string; operationId?: string }) =>
     !f || [o.method, o.path, o.summary ?? "", o.operationId ?? ""].some((s) => s.toLowerCase().includes(f));
   const schemaNames = Object.keys(model.schemas).filter((n) => !f || n.toLowerCase().includes(f));

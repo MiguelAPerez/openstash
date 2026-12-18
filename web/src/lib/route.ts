@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 export type Route =
   | { name: "home" }
+  | { name: "api"; query: URLSearchParams }
   | { name: "explore"; key: string; version: string; query: URLSearchParams }
   | { name: "reference"; key: string; version: string; query: URLSearchParams }
   | { name: "timeline"; key: string; query: URLSearchParams }
@@ -18,6 +19,7 @@ export function parseHash(hash: string): Route {
   const parts = pathPart.split("/").filter(Boolean).map(safeDecode);
 
   if (parts.length === 0) return { name: "home" };
+  if (parts.length === 1 && parts[0] === "api") return { name: "api", query };
   if (parts[0] !== "specs" || parts.length < 3) return { name: "notFound" };
   const key = parts[1];
   if (parts.length === 3 && parts[2] === "timeline") return { name: "timeline", key, query };
@@ -50,6 +52,8 @@ function withQuery(path: string, query?: Record<string, string | undefined>): st
 
 export const href = {
   home: () => "#/",
+  /** This server's own API (GET /openapi.json), rendered like a Reference tab. */
+  api: (query?: Record<string, string | undefined>) => withQuery("#/api", query),
   explore: (key: string, version: string, query?: Record<string, string | undefined>) =>
     withQuery(`#/specs/${enc(key)}/versions/${enc(version)}`, query),
   reference: (key: string, version: string, query?: Record<string, string | undefined>) =>
