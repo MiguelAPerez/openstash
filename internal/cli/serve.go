@@ -21,7 +21,7 @@ func newServe() *cobra.Command {
 		Use:   "serve",
 		Short: "Start HTTP API server",
 		Long: "Expose the openstash store over HTTP for agents and tools, with a browser UI at /. " +
-			"See api/serve.openapi.yaml for the contract.",
+			"The server serves its own contract at /openapi.json and /openapi.yaml.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			st, err := openStore()
 			if err != nil {

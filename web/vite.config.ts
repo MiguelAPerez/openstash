@@ -27,6 +27,8 @@ export default defineConfig({
     proxy: {
       "/v1": process.env.OPENSTASH_API ?? "http://127.0.0.1:8080",
       "/health": process.env.OPENSTASH_API ?? "http://127.0.0.1:8080",
+      "/openapi.json": process.env.OPENSTASH_API ?? "http://127.0.0.1:8080",
+      "/openapi.yaml": process.env.OPENSTASH_API ?? "http://127.0.0.1:8080",
     },
   },
 });

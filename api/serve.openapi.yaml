@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: openstash serve API
-  version: 0.4.0
+  version: 0.7.0
   description: >-
     HTTP API over the local openstash OpenAPI cache. When the server is bound to
     a specific host (the CLI default 127.0.0.1:8080), every route returns 403
@@ -10,11 +10,21 @@ info:
     rebinding.
 servers:
   - url: http://localhost:8080
+tags:
+  - name: Meta
+    description: Liveness and this API's own OpenAPI document.
+  - name: Specs
+    description: Stored spec keys, adding specs, and pulling new versions from their source.
+  - name: Versions
+    description: One stored version of a spec, its operations, and its schemas.
+  - name: History
+    description: How a spec changed between stored versions.
 paths:
   /health:
     get:
       summary: Liveness probe
       operationId: health
+      tags: [Meta]
       responses:
         "200":
           description: OK
@@ -27,6 +37,34 @@ paths:
                   status:
                     type: string
                     const: ok
+  /openapi.json:
+    get:
+      summary: OpenAPI document (JSON)
+      description: >-
+        The contract of the server you are talking to (this document), embedded
+        in the binary. Available with --no-ui too.
+      operationId: openapiJSON
+      tags: [Meta]
+      responses:
+        "200":
+          description: OpenAPI 3.1 document
+          content:
+            application/json:
+              schema:
+                type: object
+  /openapi.yaml:
+    get:
+      summary: OpenAPI document (YAML)
+      description: The same document as /openapi.json, in its source YAML form.
+      operationId: openapiYAML
+      tags: [Meta]
+      responses:
+        "200":
+          description: OpenAPI 3.1 document
+          content:
+            application/yaml:
+              schema:
+                type: string
   /v1/specs:
     get:
       summary: List stored specs
@@ -34,6 +72,7 @@ paths:
         Entries are ordered by key, then version oldest to newest (the timeline
         order), so the last entry for a key is its latest version.
       operationId: listSpecs
+      tags: [Specs]
       responses:
         "200":
           description: Stored spec entries
@@ -49,6 +88,7 @@ paths:
     post:
       summary: Ingest an OpenAPI document
       operationId: addSpec
+      tags: [Specs]
       requestBody:
         required: true
         content:
@@ -72,6 +112,7 @@ paths:
     get:
       summary: Dump latest stored version for a key
       operationId: dumpLatest
+      tags: [Specs]
       parameters:
         - $ref: "#/components/parameters/specKey"
       responses:
@@ -94,6 +135,7 @@ paths:
         Otherwise nothing is written and the response is 200. Requires
         Content-Type application/json; the body is ignored.
       operationId: pullSpec
+      tags: [Specs]
       parameters:
         - $ref: "#/components/parameters/specKey"
       responses:
@@ -143,6 +185,7 @@ paths:
       summary: List stored versions for a key
       description: Versions oldest to newest, in the timeline order.
       operationId: listVersions
+      tags: [Versions]
       parameters:
         - $ref: "#/components/parameters/specKey"
       responses:
@@ -168,6 +211,7 @@ paths:
     get:
       summary: Dump a pinned spec version
       operationId: dumpVersion
+      tags: [Versions]
       parameters:
         - $ref: "#/components/parameters/specKey"
         - $ref: "#/components/parameters/version"
@@ -184,6 +228,7 @@ paths:
     get:
       summary: Search, show, or gather operations
       operationId: operations
+      tags: [Versions]
       parameters:
         - $ref: "#/components/parameters/specKey"
         - $ref: "#/components/parameters/version"
@@ -250,6 +295,7 @@ paths:
         response expands at most a fixed number of schema nodes; refs past that
         stay as `{"$ref": name, "$truncated": true}`.
       operationId: getSchema
+      tags: [Versions]
       parameters:
         - $ref: "#/components/parameters/specKey"
         - $ref: "#/components/parameters/version"
@@ -296,6 +342,7 @@ paths:
         versions parse) and a change summary between each consecutive pair.
         Versions whose files can't be read are left out.
       operationId: timeline
+      tags: [History]
       parameters:
         - $ref: "#/components/parameters/specKey"
       responses:
@@ -344,6 +391,7 @@ paths:
         vendor extensions also set `extensionsOnly: true`. Changes to info,
         top-level servers or security scheme definitions alone are not reported.
       operationId: compare
+      tags: [History]
       parameters:
         - $ref: "#/components/parameters/specKey"
         - $ref: "#/components/parameters/from"
@@ -369,6 +417,7 @@ paths:
         is null when the item does not exist in that version. A schema side can
         be a boolean (OpenAPI 3.1).
       operationId: compareDefinition
+      tags: [History]
       parameters:
         - $ref: "#/components/parameters/specKey"
         - $ref: "#/components/parameters/from"

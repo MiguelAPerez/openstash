@@ -6,6 +6,7 @@ import { api } from "./lib/api";
 import { href, useRoute } from "./lib/route";
 import { groupSpecs, SpecsContext } from "./lib/specs";
 import { useAsync } from "./lib/useAsync";
+import { ApiReference } from "./pages/ApiReference";
 import { Explore } from "./pages/Explore";
 import { Graph } from "./pages/Graph";
 import { Home } from "./pages/Home";
@@ -82,13 +83,8 @@ export function App() {
         </a>
         <span className="topbar-ref">{currentRef}</span>
         <span className="spacer" />
-        <a
-          className="topbar-link"
-          href="https://github.com/MiguelAPerez/openstash/blob/main/docs/serve-api.md"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          API docs
+        <a className="topbar-link" href={href.api()} aria-current={route.name === "api" ? "page" : undefined}>
+          API
         </a>
       </header>
 
@@ -97,6 +93,7 @@ export function App() {
         <main className="main">
           <ErrorBoundary resetKey={window.location.hash}>
             {route.name === "home" && <Home />}
+            {route.name === "api" && <ApiReference route={route} />}
             {/* Keyed per spec/version so results and inputs never carry over from another spec. */}
             {route.name === "explore" && <Explore key={pageKey} route={route} />}
             {route.name === "reference" && <Reference key={pageKey} route={route} />}

@@ -97,7 +97,7 @@ make web        # npm ci + typecheck + build into internal/server/web/dist
 make web-dev    # Vite dev server with hot reload on http://localhost:5173
 ```
 
-`make web-dev` proxies `/v1` to `http://127.0.0.1:8080`, so run
+`make web-dev` proxies `/v1`, `/health` and `/openapi.*` to `http://127.0.0.1:8080`, so run
 `openstash serve` alongside it (override with `OPENSTASH_API=http://host:port`).
 Routes are hash-based (`#/specs/<key>/versions/<version>`), so the Go server only
 serves `index.html` and fingerprinted assets. Spec content is untrusted: render it
@@ -192,4 +192,8 @@ Releases are automated by [`release.yml`](.github/workflows/release.yml): pushin
 a `v*` tag cross-compiles binaries for linux/darwin on amd64/arm64, packages them
 as `.tar.gz`, and publishes a GitHub release with generated notes. The tag's
 version (minus the `v`) is stamped into the binary via ldflags. Maintainers
-typically bump with `cz bump`, which updates `VERSION` and `CHANGELOG.md`.
+typically bump with `cz bump`, which updates `VERSION`, `CHANGELOG.md` and the
+`info.version` of `api/serve.openapi.yaml` (a test fails if the last two drift).
+
+When you add, remove or rename a serve route, update `api/serve.openapi.yaml` in
+the same change: `TestRoutesMatchContract` fails until every route is documented.
